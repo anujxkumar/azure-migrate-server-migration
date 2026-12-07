@@ -1,0 +1,3 @@
+Name,TargetVMName,TargetVMSize,DiskType,LicenseType
+FS-TEST01,vm-fs-test01,Standard_D2s_v5,StandardSSD_LRS,WindowsServer
+WEB-TEST01,vm-web-test01,Standard_B2ms,StandardSSD_LRS,WindowsServer
