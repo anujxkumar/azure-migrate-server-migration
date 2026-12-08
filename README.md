@@ -13,6 +13,17 @@
 
 ---
 
+## Contents
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback](#6-rollback)
+- [7. Common pitfalls (from Microsoft documentation)](#7-common-pitfalls-from-microsoft-documentation)
+- [8. Lessons learned (apply on every engagement)](#8-lessons-learned-apply-on-every-engagement)
+- [References](#references)
+
 ## 1. Overview & scope
 
 ~~~mermaid
@@ -78,7 +89,7 @@ flowchart LR
 ### 3.2 Landing zone (build before replication)
 | Component | Decision |
 |---|---|
-| Connectivity | S2S VPN or ExpressRoute from on-prem to a hub (see [azure-s2s-vpn-gateway](https://github.com/kumarxanuj/azure-s2s-vpn-gateway)) |
+| Connectivity | S2S VPN or ExpressRoute from on-prem to a hub (see [azure-s2s-vpn-gateway](https://github.com/anujxkumar/azure-s2s-vpn-gateway)) |
 | Production spoke | Subnets per tier (web/app/data), NSGs, route to the hub firewall |
 | **Isolated test VNet** | **Same address space as production, no peering, no gateway**. Test VMs boot with production IPs without clashing |
 | DNS | Azure DCs/DNS in the hub, or private resolver; DHCP options on the VNet |
@@ -101,6 +112,31 @@ Group servers by **dependency** and **business owner**, then order the waves: pi
 ---
 
 ## 4. Deployment / configuration
+### Commands used in the phases below
+**Landing zone (Terraform, Phase 1)** in [`terraform/`](terraform/):
+```bash
+cd terraform && terraform init && terraform plan -out lz.tfplan && terraform apply lz.tfplan
+```
+**Wave automation (Phases 2–4)** with [`Invoke-MigrationWave.ps1`](scripts/powershell/Invoke-MigrationWave.ps1). One CSV per wave (one row per server, see [`docs/wave-plan.md`](docs/wave-plan.md)); `-Action` is one of `Init`, `Replicate`, `Status`, `Test`, `CleanupTest`, `Migrate`, `Complete`:
+```powershell
+Install-Module Az.Migrate -Scope CurrentUser
+Connect-AzAccount
+$common = @{ Csv = '.\wave1.csv'; ProjectName = 'mig-project'; ProjectRG = 'rg-migrate' }
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action Replicate @common -TargetRG rg-app-prod -TargetRegion eastus `
+    -TargetVNetId '<prod-vnet-resource-id>' -TargetSubnet snet-app
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action Status @common
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action Test @common -TestVNetId '<isolated-test-vnet-resource-id>'
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action CleanupTest @common
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action Migrate @common      # in the change window
+.\scripts\powershell\Invoke-MigrationWave.ps1 -Action Complete @common
+```
+**Source readiness (Phase 4, step 9)**: copy [`Test-MigrationReadiness.ps1`](scripts/powershell/Test-MigrationReadiness.ps1) to each source server and run it elevated:
+```powershell
+.\Test-MigrationReadiness.ps1
+```
+**Post-migration (Phase 4, step 14)**: set `RG` and `VM` at the top of [`post-migration.sh`](scripts/cli/post-migration.sh), then in Cloud Shell `bash scripts/cli/post-migration.sh` (agent/extension checks, backup enable, tags).
+
+Cutover runbook template: [`docs/cutover-runbook.md`](docs/cutover-runbook.md).
 
 ### Phase 1: Landing zone
 1. Apply the Terraform in [`terraform/`](terraform/) (or build it by hand): prod spoke, isolated test VNet, vault, workspace.
@@ -167,8 +203,27 @@ Group servers by **dependency** and **business owner**, then order the waves: pi
 3. Every server gets a test migration and an app-owner sign-off, with no exceptions.
 4. The cutover runbook names a go/no-go owner and a rollback trigger time.
 
-## 9. Handover
-Assessment and cost report, wave plan with status, per-server cutover records, backup and monitoring confirmation, decommission schedule.
-
 ## References
-Microsoft Learn: *What is Azure Catalyst (formerly Azure Migrate)?*, *Migrate VMware VMs to Azure (agentless)* (portal and PowerShell), *Migrate Hyper-V VMs*, *Migrate physical servers*, *Test migrate replicating virtual machines*, *Azure VM assessments*.
+**Microsoft Learn: Azure Migrate**
+- [About Azure Migrate](https://learn.microsoft.com/azure/migrate/migrate-services-overview)
+- [Azure Migrate support matrix](https://learn.microsoft.com/azure/migrate/migrate-support-matrix)
+- [Discover VMware servers](https://learn.microsoft.com/azure/migrate/tutorial-discover-vmware)
+- [Discover Hyper-V servers](https://learn.microsoft.com/azure/migrate/tutorial-discover-hyper-v)
+- [Discover physical servers](https://learn.microsoft.com/azure/migrate/tutorial-discover-physical)
+- [Assess VMware servers for migration to Azure VMs](https://learn.microsoft.com/azure/migrate/tutorial-assess-vmware-azure-vm)
+- [Dependency analysis](https://learn.microsoft.com/azure/migrate/concepts-dependency-visualization)
+- [Prepare servers for migration](https://learn.microsoft.com/azure/migrate/prepare-for-migration)
+- [Migrate VMware VMs (agentless)](https://learn.microsoft.com/azure/migrate/tutorial-migrate-vmware)
+- [Migrate VMware VMs with PowerShell (Az.Migrate)](https://learn.microsoft.com/azure/migrate/tutorial-migrate-vmware-powershell)
+- [Migrate Hyper-V VMs](https://learn.microsoft.com/azure/migrate/tutorial-migrate-hyper-v)
+- [Migrate physical or other servers (agent-based)](https://learn.microsoft.com/azure/migrate/tutorial-migrate-physical-virtual-machines)
+- [Run a test migration](https://learn.microsoft.com/azure/migrate/how-to-test-replicating-virtual-machines)
+- [Troubleshoot the Azure Migrate appliance](https://learn.microsoft.com/azure/migrate/troubleshoot-appliance)
+
+**After migration**
+- [Back up Azure VMs to a Recovery Services vault](https://learn.microsoft.com/azure/backup/backup-azure-arm-vms-prepare)
+- [Azure VM backup overview](https://learn.microsoft.com/azure/backup/backup-azure-vms-introduction)
+
+**Terraform (azurerm)**
+- [azurerm_recovery_services_vault](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/recovery_services_vault)
+- [azurerm_backup_policy_vm](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/backup_policy_vm)
