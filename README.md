@@ -2,6 +2,20 @@
 
 > **Use this when:** you are moving Windows/Linux servers from VMware, Hyper-V or physical hosts to Azure VMs as a lift-and-shift ("rehost"), with replication, test migrations and a controlled cutover.
 > **Platforms:** Azure Migrate, renamed **Azure Catalyst** in November 2026 (the portal and docs may show either name), Azure VMs, Recovery Services, VPN/ExpressRoute  ·  **Effort:** 2–6 weeks depending on server count  ·  **Risk:** Medium–High
+>
+> **Try it:** [Interactive simulation: Hyper-V to Azure server migration](https://anujxkumar.github.io/servers.html), practise the console steps in a safe, modelled environment.
+
+**At a glance**
+
+```mermaid
+flowchart LR
+  A["Hyper-V or VMware<br/>servers"] --> B["Azure Migrate<br/>appliance discovery"]
+  B --> C["Assessment:<br/>sizing and cost"]
+  C --> D["Replicate"]
+  D --> E["Test migration<br/>in isolated VNet"]
+  E --> F["Cutover"]
+  F --> G["Azure VMs<br/>+ cleanup"]
+```
 
 | What | Path |
 |---|---|
