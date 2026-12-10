@@ -5,6 +5,13 @@
 >
 > **Try it:** [Interactive simulation: Hyper-V to Azure server migration](https://anujxkumar.github.io/servers.html), practise the console steps in a safe, modelled environment.
 
+> [!NOTE]
+> **In plain words:** "Lift and shift" means moving a server to the cloud as it is, like moving house with all the furniture boxed up. Azure Migrate finds your servers, tells you what size they need in Azure and what they will cost, copies them across while they keep running, lets you test the copy safely, and then switches over in a short planned window.
+>
+> **Who it helps:** Anyone moving VMware, Hyper-V or physical servers to Azure.  
+> **What you end up with:** Servers running as Azure virtual machines after a tested, controlled switch-over, and the old servers retired.  
+> **Real-world size:** 2–6 weeks depending on the number of servers.
+
 **At a glance**
 
 ```mermaid
