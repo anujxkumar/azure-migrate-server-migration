@@ -34,6 +34,12 @@ flowchart LR
 
 ---
 
+## See it in action
+
+[![Hyper-V to Azure server migration simulation](https://anujxkumar.github.io/assets/shot-servers-hyperv.jpg)](https://anujxkumar.github.io/servers.html)
+
+*Hyper-V to Azure server migration simulation. The simulation uses a fictional company (Contoso) and runs in your browser. [Try it yourself](https://anujxkumar.github.io/servers.html) (free, no sign-up).*
+
 ## Contents
 - [1. Overview & scope](#1-overview--scope)
 - [2. Review / discovery](#2-review--discovery)
@@ -223,6 +229,16 @@ Cutover runbook template: [`docs/cutover-runbook.md`](docs/cutover-runbook.md).
 2. Dependency analysis is the input to waves, not an extra.
 3. Every server gets a test migration and an app-owner sign-off, with no exceptions.
 4. The cutover runbook names a go/no-go owner and a rollback trigger time.
+
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **Azure Migrate appliance won't register or discovery shows no servers**: Appliance connectivity, credentials or project key problems.
+- **Azure Migrate replication stuck or failed**: Network, storage or agent issues on the source host.
+- **Migrated VM has no network or won't boot in Azure**: Drivers, DHCP settings or boot type checks before cutover.
+- **Hyper-V or VMware to Azure: test migration vs final cutover**: Safe test migration in an isolated VNet, then cutover.
+- **How to size Azure VMs from on-prem servers**: Performance-based assessments in Azure Migrate.
 
 ## References
 **Microsoft Learn: Azure Migrate**
